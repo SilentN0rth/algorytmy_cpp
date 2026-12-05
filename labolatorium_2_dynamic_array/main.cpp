@@ -26,6 +26,13 @@ public:
         delete[] arr;
     }
 
+    void add(T val)
+    {
+        if (size == maxArrSize)
+            growArray();
+        arr[size++] = val;
+    }
+
     void clear(bool freeMemory = false)
     {
         (void)freeMemory;
@@ -33,10 +40,33 @@ public:
         arr = nullptr;
     }
 
+    int getSize() const
+    {
+        return size;
+    }
+
+    int getMaxSize() const
+    {
+        return maxArrSize;
+    }
+
 private:
     T *arr;
     size_t maxArrSize;
     size_t size;
+
+    void growArray()
+    {
+        int newMaxSize = maxArrSize * 2;
+        T *newArr = new T[newMaxSize];
+        for (size_t i = 0; i < size; i++)
+        {
+            newArr[i] = arr[i];
+        }
+        delete[] arr;
+        arr = newArr;
+        maxArrSize = newMaxSize;
+    }
 };
 
 struct SomeObject
@@ -59,10 +89,16 @@ int compareObjects(SomeObject *aObj, SomeObject *bObj)
 
 int main()
 {
-    SomeObject object(1, "test");
-    cout << objToStr(&object) << endl;
 
     DynamicArray<int> *arr = new DynamicArray<int>();
+
+    for (int i = 0; i < 10; i++)
+    {
+        arr->add(i);
+        cout << "size array: " << arr->getSize() << endl;
+        cout << "max size array: " << arr->getMaxSize() << endl;
+    }
+
     delete arr;
     return 0;
 }
