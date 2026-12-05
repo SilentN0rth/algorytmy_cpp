@@ -1,2 +1,4 @@
 run
-.DS_STORE
+main
+output/
+.DS_Store
