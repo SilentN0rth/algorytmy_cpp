@@ -75,6 +75,27 @@ public:
         size = 0;
     }
 
+    void bubbleSort(DataComp compare = nullptr)
+    {
+        for (int i = 0; i < size - 1; i++)
+        {
+            bool flag = false;
+            for (int j = 0; j < size - 1 - i; j++)
+            {
+                bool greater = compare != nullptr ? compare(arr[j], arr[j + 1]) > 0 : arr[j] > arr[j + 1];
+                if (greater)
+                {
+                    T tmp = arr[j];
+                    arr[j] = arr[j + 1];
+                    arr[j + 1] = tmp;
+                    flag = true;
+                }
+            }
+            if (!flag)
+                break;
+        }
+    }
+
     string toStr(int maxItems = 10, DataToStr printer = nullptr) const
     {
         string msg = "(array, size=" + to_string(size) + ", maxSize=" + to_string(maxArrSize) + "): ";
@@ -174,20 +195,41 @@ int main()
     // delete da;
     // return 0;
 
+    // DynamicArray<int> *da = new DynamicArray<int>();
+    // for (int i = 0; i < 15; i++)
+    //     da->add(i * i);
+
+    // cout << da->toStr() << endl;
+    // cout << da->toStr(3) << endl;
+
+    // DynamicArray<SomeObject *> *objs = new DynamicArray<SomeObject *>();
+    // for (int i = 0; i < 5; i++)
+    //     objs->add(new SomeObject(i, "object" + to_string(i)));
+    // cout << objs->toStr(10, objToStr) << endl;
+    // objs->clear(true);
+
+    // delete da;
+    // delete objs;
+    // return 0;
+
+    srand(time(nullptr));
+
     DynamicArray<int> *da = new DynamicArray<int>();
     for (int i = 0; i < 15; i++)
-        da->add(i * i);
-
-    cout << da->toStr() << endl;
-    cout << da->toStr(3) << endl;
+        da->add(rand() % 100);
+    cout << "before bubble sortt: " << da->toStr() << endl;
+    da->bubbleSort();
+    cout << "after bubble sort: " << da->toStr() << endl;
+    delete da;
 
     DynamicArray<SomeObject *> *objs = new DynamicArray<SomeObject *>();
-    for (int i = 0; i < 5; i++)
-        objs->add(new SomeObject(i, "object" + to_string(i)));
-    cout << objs->toStr(10, objToStr) << endl;
+    for (int i = 0; i < 10; i++)
+        objs->add(new SomeObject(rand() % 100, "so" + to_string(i)));
+    cout << "before bubble sort: " << objs->toStr(10, objToStr) << endl;
+    objs->bubbleSort(compareObjects);
+    cout << "after bubble sort: " << objs->toStr(10, objToStr) << endl;
     objs->clear(true);
 
-    delete da;
     delete objs;
     return 0;
 }
