@@ -64,8 +64,33 @@ public:
 
     void clear(bool freeMemory = false)
     {
-        (void)freeMemory;
+        if constexpr (is_pointer<T>::value)
+        {
+            if (freeMemory)
+            {
+                for (int i = 0; i < size; i++)
+                    delete arr[i];
+            }
+        }
         size = 0;
+    }
+
+    string toStr(int maxItems = 10, DataToStr printer = nullptr) const
+    {
+        string msg = "(array, size=" + to_string(size) + ", maxSize=" + to_string(maxArrSize) + "): ";
+        for (int i = 0; i < (int)size && i < maxItems; i++)
+        {
+            if (i > 0)
+                msg += ", ";
+            if (printer != nullptr)
+                msg += printer(arr[i]);
+            else if constexpr (is_arithmetic<T>::value)
+                msg += to_string(arr[i]);
+        }
+        if ((int)size > maxItems)
+            msg += ", ...";
+
+        return msg;
     }
 
     int getSize() const
@@ -118,18 +143,51 @@ int compareObjects(SomeObject *aObj, SomeObject *bObj)
 int main()
 {
 
-    DynamicArray<int> *da = new DynamicArray<int>();
-    for (int i = 0; i < 5; i++)
-        da->add(i * 10);
+    // DynamicArray<int> *da = new DynamicArray<int>();
+    // for (int i = 0; i < 5; i++)
+    //     da->add(i * 10);
 
-    cout << "getAt(2): " << *da->getAt(2) << endl;
-    cout << "getAt(-1): " << (da->getAt(-1) == nullptr ? "nullptr" : "ok") << endl;
-    cout << "getAt(5): " << (da->getAt(5) == nullptr ? "nullptr" : "ok") << endl;
-    cout << "setAt(1, 99): " << da->setAt(1, 99) << endl;
-    cout << "setAt(5, 99): " << da->setAt(5, 99) << endl;
-    cout << "da[1]: " << (*da)[1] << endl;
-    (*da)[0] = 7;
-    cout << "da[0]: " << (*da)[0] << endl;
+    // cout << "getAt(2): " << *da->getAt(2) << endl;
+    // cout << "getAt(-1): " << (da->getAt(-1) == nullptr ? "nullptr" : "ok") << endl;
+    // cout << "getAt(5): " << (da->getAt(5) == nullptr ? "nullptr" : "ok") << endl;
+    // cout << "setAt(1, 99): " << da->setAt(1, 99) << endl;
+    // cout << "setAt(5, 99): " << da->setAt(5, 99) << endl;
+    // cout << "da[1]: " << (*da)[1] << endl;
+    // (*da)[0] = 7;
+    // cout << "da[0]: " << (*da)[0] << endl;
+    // delete da;
+    // return 0;
+
+    // DynamicArray<SomeObject *> *da = new DynamicArray<SomeObject *>();
+    // for (int i = 0; i < 5; i++)
+    // {
+    //     da->add(new SomeObject(i, "obj" + to_string(i)));
+    // }
+
+    // da->setAt(0, new SomeObject(100, "new"), true);
+    // cout << "size before clear: " << da->getSize() << endl;
+    // da->clear(true);
+    // cout << "size after clear: " << da->getSize() << endl;
+
+    // for (int i = 0; i < 3; i++)
+    //     da->add(new SomeObject(i, "again" + to_string(i)));
+    // delete da;
+    // return 0;
+
+    DynamicArray<int> *da = new DynamicArray<int>();
+    for (int i = 0; i < 15; i++)
+        da->add(i * i);
+
+    cout << da->toStr() << endl;
+    cout << da->toStr(3) << endl;
+
+    DynamicArray<SomeObject *> *objs = new DynamicArray<SomeObject *>();
+    for (int i = 0; i < 5; i++)
+        objs->add(new SomeObject(i, "object" + to_string(i)));
+    cout << objs->toStr(10, objToStr) << endl;
+    objs->clear(true);
+
     delete da;
+    delete objs;
     return 0;
 }
